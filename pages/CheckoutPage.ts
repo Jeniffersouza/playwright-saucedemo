@@ -9,7 +9,7 @@ export class CheckoutPage {
   readonly completeHeader: Locator;
   readonly errorMessage: Locator;
 
-  constructor(page: Page) {
+  constructor(private readonly page: Page) {
     this.firstNameInput = page.getByTestId('firstName');
     this.lastNameInput = page.getByTestId('lastName');
     this.postalCodeInput = page.getByTestId('postalCode');
@@ -27,6 +27,7 @@ export class CheckoutPage {
   }
 
   async finish() {
+    await this.page.waitForURL('**/checkout-step-two.html');
     await this.finishButton.click();
   }
 }

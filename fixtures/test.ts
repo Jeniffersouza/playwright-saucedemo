@@ -19,6 +19,7 @@ export const test = base.extend<Fixtures>({
     const loginPage = new LoginPage(page);
     await loginPage.goto();
     await loginPage.login(users.standard, saucePassword());
+    await page.waitForURL('**/inventory.html');
     await use(new ProductsPage(page));
   },
 

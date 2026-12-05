@@ -9,7 +9,7 @@ export class ProductsPage {
   readonly itemNames: Locator;
   readonly itemPrices: Locator;
 
-  constructor(page: Page) {
+  constructor(private readonly page: Page) {
     this.title = page.getByTestId('title');
     this.items = page.getByTestId('inventory-item');
     this.cartLink = page.getByTestId('shopping-cart-link');
@@ -41,5 +41,8 @@ export class ProductsPage {
 
   async openCart() {
     await this.cartLink.click();
+    // SauceDemo is a single-page app: the URL changes before the screen does.
+    // Waiting for the cart list (which only exists on the cart page) is safer.
+    await this.page.getByTestId('cart-list').waitFor();
   }
 }
