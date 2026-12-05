@@ -1,24 +1,7 @@
-import { expect, test } from '@playwright/test';
-import { saucePassword } from '../fixtures/credentials';
-import { CartPage } from '../pages/CartPage';
-import { LoginPage } from '../pages/LoginPage';
-import { ProductsPage } from '../pages/ProductsPage';
-import users from '../test-data/users.json';
+import { expect, test } from '../fixtures/test';
 
 test.describe('Cart', () => {
-  let productsPage: ProductsPage;
-  let cartPage: CartPage;
-
-  test.beforeEach(async ({ page }) => {
-    const loginPage = new LoginPage(page);
-    await loginPage.goto();
-    await loginPage.login(users.standard, saucePassword());
-
-    productsPage = new ProductsPage(page);
-    cartPage = new CartPage(page);
-  });
-
-  test('should add a product to the cart', async () => {
+  test('should add a product to the cart', async ({ productsPage, cartPage }) => {
     await productsPage.addToCart('Sauce Labs Backpack');
     await productsPage.openCart();
 
@@ -26,7 +9,7 @@ test.describe('Cart', () => {
     await expect(cartPage.items).toContainText('Sauce Labs Backpack');
   });
 
-  test('should update the cart badge when adding products', async () => {
+  test('should update the cart badge when adding products', async ({ productsPage }) => {
     await expect(productsPage.cartBadge).toBeHidden();
 
     await productsPage.addToCart('Sauce Labs Backpack');
@@ -36,7 +19,7 @@ test.describe('Cart', () => {
     await expect(productsPage.cartBadge).toHaveText('2');
   });
 
-  test('should remove a product from the cart', async () => {
+  test('should remove a product from the cart', async ({ productsPage, cartPage }) => {
     await productsPage.addToCart('Sauce Labs Backpack');
     await productsPage.openCart();
 
