@@ -13,7 +13,11 @@ End-to-end tests for [SauceDemo](https://www.saucedemo.com), a demo online store
 ## What is tested
 
 - [x] Login: valid credentials, wrong password, locked out user
-- [ ] Cart, product sorting, checkout and form errors (in progress)
+- [x] Cart: add a product, cart badge count, remove a product
+- [x] Sorting: by name (A to Z, Z to A) and by price (low to high, high to low)
+- [x] Checkout: complete a purchase
+- [x] Form errors: empty first name, last name and postal code
+- [ ] Cross-browser and mobile runs, CI with GitHub Actions (next)
 
 ## How to run
 
