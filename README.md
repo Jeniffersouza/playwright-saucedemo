@@ -19,6 +19,8 @@ The suite covers the main shopping flow (login, cart, sorting and checkout) and 
 - **Evidence on failure**: a screenshot of every failing test and a trace on the first retry
 - **Documented bugs**: [2 bug reports](#bug-reports) found through exploratory testing
 
+![Playwright HTML report: 70 of 70 tests passed on 5 browsers and devices](docs/images/test-report.png)
+
 ## Test coverage
 
 | Area | Scenario |
@@ -56,6 +58,7 @@ playwright-saucedemo/
 ├── .github/workflows/
 │   └── playwright.yml      CI pipeline: type check, run tests, upload report
 ├── docs/bug-reports/       Bug reports with screenshots
+├── docs/images/            Report screenshot used in this README
 ├── fixtures/
 │   ├── credentials.ts      Reads the password from the environment
 │   └── test.ts             Login fixture and ready-to-use page objects
