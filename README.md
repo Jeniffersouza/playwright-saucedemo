@@ -11,15 +11,15 @@ The suite covers the main shopping flow (login, cart, sorting and checkout) and 
 
 ## Highlights
 
-- **14 test scenarios × 5 browsers and devices = 70 runs**, all passing in CI in under a minute
+- **15 test scenarios × 5 browsers and devices = 75 runs**, all passing in CI in under a minute
 - **Page Object Model**: one class per screen, so a UI change is fixed in one place
 - **Login fixture**: tests start already logged in, with no repeated setup
 - **No secrets in the code**: the password comes from a local `.env` file or a GitHub secret
 - **Stable locators**: elements are found by their `data-test` attributes
 - **Evidence on failure**: a screenshot of every failing test and a trace on the first retry
-- **Documented bugs**: [2 bug reports](#bug-reports) found through exploratory testing
+- **Documented bugs**: [3 bug reports](#bug-reports) found through exploratory testing, one of them covered by a test that is expected to fail until the bug is fixed
 
-![Playwright HTML report: 70 of 70 tests passed on 5 browsers and devices](docs/images/test-report.png)
+![Playwright HTML report: 75 of 75 tests passed on 5 browsers and devices](docs/images/test-report.png)
 
 ## Test coverage
 
@@ -39,6 +39,7 @@ The suite covers the main shopping flow (login, cart, sorting and checkout) and 
 | Form errors | should show an error when first name is empty |
 | Form errors | should show an error when last name is empty |
 | Form errors | should show an error when postal code is empty |
+| Known bug | should not allow checkout with an empty cart ([BUG-003](docs/bug-reports/BUG-003-empty-cart-checkout.md), marked `test.fail`) |
 
 Each scenario runs on: **Chromium**, **Firefox**, **WebKit (Safari)**, **Pixel 7** and **iPhone 14**.
 
@@ -121,19 +122,20 @@ The [workflow](.github/workflows/playwright.yml) runs on every push and pull req
 
 1. Installs dependencies with `npm ci`, so the versions are exactly those in `package-lock.json`
 2. Checks TypeScript types
-3. Installs the browsers and runs the 70 tests, with 2 retries in CI
+3. Installs the browsers and runs the 75 tests, with 2 retries in CI
 4. Uploads the HTML report as an artifact, kept for 14 days, even when tests fail
 
 To see a report, open the [Actions tab](https://github.com/Jeniffersouza/playwright-saucedemo/actions), choose a run and download **playwright-report**.
 
 ## Bug reports
 
-Exploratory testing with the `problem_user` account found these defects:
+Exploratory testing found these defects. BUG-001 and BUG-002 happen with the `problem_user` account; BUG-003 happens with the normal `standard_user`.
 
 | ID | Title | Severity |
 | --- | --- | --- |
 | [BUG-001](docs/bug-reports/BUG-001-wrong-product-images.md) | All products show the same wrong image | Major |
 | [BUG-002](docs/bug-reports/BUG-002-last-name-overwrites-first-name.md) | Typing the last name overwrites the first name at checkout | Critical |
+| [BUG-003](docs/bug-reports/BUG-003-empty-cart-checkout.md) | An order can be placed with an empty cart | Major |
 
 ## License
 

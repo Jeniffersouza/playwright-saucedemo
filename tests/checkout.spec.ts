@@ -32,3 +32,14 @@ test.describe('Checkout', () => {
     await expect(checkoutPage.errorMessage).toContainText('Postal Code is required');
   });
 });
+
+test.describe('Checkout with an empty cart', () => {
+  // Known bug BUG-003: an empty cart can be checked out and the order completes with a $0.00 total.
+  // The test describes the correct behaviour, so it is expected to fail until the bug is fixed.
+  test.fail('should not allow checkout with an empty cart', async ({ productsPage, cartPage }) => {
+    await productsPage.openCart();
+    await expect(cartPage.items).toHaveCount(0);
+
+    await expect(cartPage.checkoutButton).toBeDisabled();
+  });
+});
