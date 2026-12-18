@@ -19,6 +19,10 @@ export class ProductsPage {
     this.itemPrices = page.getByTestId('inventory-item-price');
   }
 
+  async goto() {
+    await this.page.goto('/inventory.html');
+  }
+
   async sortBy(option: 'az' | 'za' | 'lohi' | 'hilo') {
     await this.sortSelect.selectOption(option);
   }

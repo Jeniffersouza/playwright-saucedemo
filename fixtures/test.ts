@@ -1,10 +1,7 @@
-import { test as base } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
 import { CartPage } from '../pages/CartPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
-import { LoginPage } from '../pages/LoginPage';
 import { ProductsPage } from '../pages/ProductsPage';
-import users from '../test-data/users.json';
-import { saucePassword } from './credentials';
 
 type Fixtures = {
   productsPage: ProductsPage;
@@ -13,14 +10,14 @@ type Fixtures = {
 };
 
 // Extends Playwright's test with ready-to-use pages.
-// productsPage logs in as the standard user before the test starts.
+// The browser already has the standard user's saved session (see tests/auth.setup.ts),
+// so productsPage only opens the products page: no login through the UI.
 export const test = base.extend<Fixtures>({
   productsPage: async ({ page }, use) => {
-    const loginPage = new LoginPage(page);
-    await loginPage.goto();
-    await loginPage.login(users.standard, saucePassword());
-    await page.waitForURL('**/inventory.html');
-    await use(new ProductsPage(page));
+    const productsPage = new ProductsPage(page);
+    await productsPage.goto();
+    await expect(productsPage.title).toHaveText('Products');
+    await use(productsPage);
   },
 
   cartPage: async ({ page }, use) => {

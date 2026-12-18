@@ -13,7 +13,7 @@ The suite covers the main shopping flow (login, cart, sorting and checkout) and 
 
 - **15 test scenarios × 5 browsers and devices = 75 runs**, all passing in CI in under a minute
 - **Page Object Model**: one class per screen, so a UI change is fixed in one place
-- **Login fixture**: tests start already logged in, with no repeated setup
+- **Log in once with storage state**: a setup project logs in through the UI one time and saves the session; every test starts already logged in
 - **No secrets in the code**: the password comes from a local `.env` file or a GitHub secret
 - **Stable locators**: elements are found by their `data-test` attributes
 - **Evidence on failure**: a screenshot of every failing test and a trace on the first retry
@@ -61,8 +61,9 @@ playwright-saucedemo/
 ├── docs/bug-reports/       Bug reports with screenshots
 ├── docs/images/            Report screenshot used in this README
 ├── fixtures/
+│   ├── auth.ts             Path of the saved login session
 │   ├── credentials.ts      Reads the password from the environment
-│   └── test.ts             Login fixture and ready-to-use page objects
+│   └── test.ts             Ready-to-use page objects for the tests
 ├── pages/                  Page Objects: how to interact with each screen
 │   ├── LoginPage.ts
 │   ├── ProductsPage.ts
@@ -71,19 +72,22 @@ playwright-saucedemo/
 ├── test-data/
 │   └── users.json          Usernames (never passwords)
 ├── tests/                  Test scenarios, one file per feature
+│   ├── auth.setup.ts       Logs in once and saves the session
 │   ├── login.spec.ts
 │   ├── cart.spec.ts
 │   ├── sorting.spec.ts
 │   └── checkout.spec.ts
 ├── .env.example            Template for the local .env file
-└── playwright.config.ts    Base URL, browsers, devices, screenshots, traces
+└── playwright.config.ts    Base URL, setup project, browsers, devices, screenshots, traces
 ```
 
 ## Design decisions
 
 **Page Object Model.** Tests describe *what* to check, and Page Objects know *how* to interact with the page. If a button changes, only its Page Object changes.
 
-**Fixtures over `beforeEach`.** The `productsPage` fixture in [`fixtures/test.ts`](fixtures/test.ts) logs in before each test. Tests ask for what they need, as in `async ({ productsPage, cartPage }) => ...`, which keeps them short and independent.
+**Fixtures over `beforeEach`.** The `productsPage` fixture in [`fixtures/test.ts`](fixtures/test.ts) opens the products page before each test. Tests ask for what they need, as in `async ({ productsPage, cartPage }) => ...`, which keeps them short and independent.
+
+**Log in once with storage state.** Logging in through the UI before every test is slow and repeats the same steps 75 times. Instead, the `setup` project in [`tests/auth.setup.ts`](tests/auth.setup.ts) logs in once, checks that it worked and saves the session (cookies and local storage) to `playwright/.auth/standard-user.json`. Every browser project depends on `setup` and loads that file with `storageState`, so each test still gets a fresh, independent browser context, but it starts logged in. The login tests in [`tests/login.spec.ts`](tests/login.spec.ts) test the login itself, so they clear the session with `test.use({ storageState: { cookies: [], origins: [] } })`. The session file is ignored by Git.
 
 **`data-test` locators.** SauceDemo adds `data-test` attributes for automation. They do not change when styling or text changes, so tests break less often than with CSS selectors. The config maps them with `testIdAttribute: 'data-test'`, so the code uses `getByTestId('...')`.
 
@@ -122,7 +126,7 @@ The [workflow](.github/workflows/playwright.yml) runs on every push and pull req
 
 1. Installs dependencies with `npm ci`, so the versions are exactly those in `package-lock.json`
 2. Checks TypeScript types
-3. Installs the browsers and runs the 75 tests, with 2 retries in CI
+3. Installs the browsers, runs the `setup` project (one login) and then the 75 tests, with 2 retries in CI
 4. Uploads the HTML report as an artifact, kept for 14 days, even when tests fail
 
 To see a report, open the [Actions tab](https://github.com/Jeniffersouza/playwright-saucedemo/actions), choose a run and download **playwright-report**.

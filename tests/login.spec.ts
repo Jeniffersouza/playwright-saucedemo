@@ -5,6 +5,9 @@ import { ProductsPage } from '../pages/ProductsPage';
 import users from '../test-data/users.json';
 
 test.describe('Login', () => {
+  // These tests check the login itself, so they start without the saved session.
+  test.use({ storageState: { cookies: [], origins: [] } });
+
   let loginPage: LoginPage;
 
   test.beforeEach(async ({ page }) => {

@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
+import { STANDARD_USER_STATE } from './fixtures/auth';
 
 // Loads credentials from the local .env file (never committed).
 if (existsSync('.env')) process.loadEnvFile('.env');
@@ -17,10 +18,18 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-    { name: 'mobile-chrome', use: { ...devices['Pixel 7'] } },
-    { name: 'mobile-safari', use: { ...devices['iPhone 14'] } },
+    // Logs in once and saves the session; every browser project below reuses it.
+    { name: 'setup', testMatch: /.*\.setup\.ts/ },
+    ...[
+      { name: 'chromium', device: devices['Desktop Chrome'] },
+      { name: 'firefox', device: devices['Desktop Firefox'] },
+      { name: 'webkit', device: devices['Desktop Safari'] },
+      { name: 'mobile-chrome', device: devices['Pixel 7'] },
+      { name: 'mobile-safari', device: devices['iPhone 14'] },
+    ].map(({ name, device }) => ({
+      name,
+      dependencies: ['setup'],
+      use: { ...device, storageState: STANDARD_USER_STATE },
+    })),
   ],
 });
